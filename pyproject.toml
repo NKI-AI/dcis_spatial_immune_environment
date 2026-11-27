@@ -1,0 +1,100 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dcis-spatial-immune-environment"
+version = "0.1.0"
+description = "Spatial point-pattern statistics (density, radial density, Besag's H) of the lymphocyte-DCIS immune microenvironment in H&E whole-slide images, and their association with invasive recurrence after DCIS."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Marek Oerlemans" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+dependencies = [
+    "numpy==1.26.4",
+    "pandas==2.2.2",
+    "scipy==1.15.1",
+    "matplotlib==3.10.0",
+    "seaborn==0.13.2",
+    "scikit-learn==1.4.2",
+    "statsmodels==0.14.4",
+    "PyYAML==6.0.2",
+    "tabulate==0.9.0",
+    "openpyxl==3.1.2",
+    "pyarrow>=14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff",
+    "mypy",
+    "pytest",
+]
+
+[project.urls]
+Repository = "https://github.com/NKI-AI/dcis_spatial_immune_environment"
+
+[project.scripts]
+dcis-convert-histoplus = "dcis_spatial.cli.convert_histoplus:main"
+dcis-slide-table = "dcis_spatial.cli.slide_table:main"
+dcis-spatial-stats = "dcis_spatial.cli.spatial_stats:main"
+dcis-run-analysis = "dcis_spatial.cli.run_analysis:main"
+dcis-public-export = "dcis_spatial.cli.public_export:main"
+dcis-validate-besag-h = "dcis_spatial.cli.validate_besag_h_imf:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"dcis_spatial.config" = ["*.yaml"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src"]
+exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "RUF"]
+ignore = [
+    "E501", "E402", "B007", "B008", "B905", "UP007",
+    "RUF001", "RUF002", "RUF003", "RUF005", "RUF012", "RUF059",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dcis_spatial"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+no_strict_optional = true
+warn_unused_ignores = true
+warn_return_any = false
+disallow_untyped_defs = false
+check_untyped_defs = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = [
+    "statsmodels.*",
+    "sklearn.*",
+    "scipy.*",
+    "seaborn.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,84 @@
+# Config for the NKI 1989-2005 DCIS cohort — drives `dcis-slide-table`,
+# `dcis-spatial-stats` (Stage 1) and `dcis-run-analysis` (Stage 2).
+#
+# EDIT THE PATHS BELOW to point at your own data before running any
+# command (see "Full pipeline" in the top-level
+# README). None of this data ships with the repository.
+name: "nki_89_05"
+display_name: "NKI 1989-2005 Cohort"
+
+# --- Inputs ---
+metadata_csv: "/path/to/metadata.csv" # one row per patient: ppid, svs_filename, clinical labels
+centroids_dir: "/path/to/converted_centroids" # output of `dcis-convert-histoplus`
+
+# --- Outputs of dcis-slide-table and dcis-spatial-stats ---
+slides_csv: "/path/to/slides.csv"
+stage1_dir: "/path/to/stage1" # dcis-run-analysis reads <stage1_dir>/spatial_stats.parquet
+
+# Stage 1 parameters (defaults shown; see dcis_spatial/spatial_stats.py::Stage1Params)
+# stage1:
+#   mpp: 0.5
+#   mc_points: 10000
+#   mc_seed: 3
+#   tissue_radii: [50, 100, 150, 200, 300, 500]  # µm; region_area_r{r}_mm2 columns (tissue area |T|
+#                                                 # candidates; Stage 2's area-definition table uses all)
+#   inhom_radius: 50         # µm; inhomogeneous cross-K radius
+#   inhom_sigma: 500         # µm; Gaussian kernel bandwidth of its intensity estimate
+#   inhom_window_radius: 200 # µm; its window W (must be one of tissue_radii)
+
+# Analysis parameters (defaults shown; see dcis_spatial/analysis/preprocessing.py::ANALYSIS_DEFAULTS)
+# analysis:
+#   tissue_area_radius: 200   # µm; must be one of stage1.tissue_radii
+#   winsorize_density: 0.005
+#   winsorize_k: 0.01
+#   h_sensitivity_radii: [20, 30, 40, 50, 75, 100, 200]
+
+# Optional per-patient tissue-mask area (CSV with columns ppid, mask_size_mm2): adds a
+# "Tissue mask" row to the area-definition sensitivity table. Leave unset to omit that row.
+tissue_mask_areas_csv: null
+
+# dcis-public-export only: seed of the randomisation (set/control/cell order, coordinate offsets).
+# Set it in your private local config only; never commit it.
+public_export:
+  seed: null
+
+# Optional external validation data (pathologist TIL scores / multiplex
+# immunofluorescence). Leave tils_csv unset (or delete the block) to skip
+# the validation step entirely.
+validation:
+  tils_csv: null
+  area_tsv: null
+  aggregated_tils_csv: null
+  imf_coords_tsv: null
+
+event_filtering:
+  exclude_radiotherapy: false
+  exclude_incorrect_event: false
+
+outcomes:
+  duration_variable: event_or_followup_days
+  # event_label: "Invasive ipsilateral event"  # optional, shown in cohort_stats.txt/.md
+
+models:
+  stratification_variables:
+    - her2
+    - er
+    - grade_12vs3
+    - case
+    - had_event_in_five_years
+  baseline_variables:
+    - age_diagnose
+    - her2
+    - grade_12vs3
+    - er
+  independent_variables:
+    - "H_stroma_Cancer cell_to_Lymphocytes_r50"
+    - density_Lymphocytes_r0_to_250
+
+casecontrol:
+  excel: "/path/to/CaCo-PPID-Merge-Export.xlsx"
+  # age_diagnose excluded: matching was done on age, so it is already controlled for by the matched design
+  baseline_variables:
+    - her2
+    - grade_12vs3
+    - er
